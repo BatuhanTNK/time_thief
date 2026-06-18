@@ -1,0 +1,26 @@
+[
+  {
+    "id": "accelerator",
+    "nameKey": "item.accelerator.name",
+    "descriptionKey": "item.accelerator.description",
+    "cost": 200,
+    "effect": "TIME_REDUCTION",
+    "value": 0.10
+  },
+  {
+    "id": "decoder",
+    "nameKey": "item.decoder.name",
+    "descriptionKey": "item.decoder.description",
+    "cost": 350,
+    "effect": "ERROR_MARGIN",
+    "value": 15
+  },
+  {
+    "id": "quantum_cell",
+    "nameKey": "item.quantum_cell.name",
+    "descriptionKey": "item.quantum_cell.description",
+    "cost": 600,
+    "effect": "PARALLEL_TASK",
+    "value": 1
+  }
+]
