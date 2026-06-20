@@ -1,10 +1,11 @@
-export interface Task {
+export interface Mission {
   id: string;
-  titleKey: string;
-  descriptionKey: string;
-  durationInSeconds: number;
+  gameId: string;
+  target: number;
   rewardZK: number;
-  riskPercent: number;
+  difficulty: 'easy' | 'medium' | 'hard';
+  titleKey: string;
+  descKey: string;
   minLevel: number;
 }
 
@@ -13,33 +14,28 @@ export interface ShopItem {
   nameKey: string;
   descriptionKey: string;
   cost: number;
-  effect: 'TIME_REDUCTION' | 'ERROR_MARGIN' | 'PARALLEL_TASK';
+  effect: 'SCORE_MULTIPLIER' | 'EXTRA_MISSION_SLOT' | 'BONUS_ZK';
   value: number;
-}
-
-export interface ActiveTask {
-  taskId: string;
-  startTime: number;
-  endTime: number;
-  slot: number;
 }
 
 export interface LogEntry {
   id: string;
-  taskId: string;
+  gameId: string;
+  missionId?: string;
   timestamp: number;
+  score: number;
   text: string;
-  outcome: 'success' | 'fail';
+  outcome: 'mission_complete' | 'free_play';
 }
 
 export interface PlayerState {
   level: number;
   xp: number;
   zk: number;
-  stability: number;
+  activeMissionIds: string[];
+  completedMissionIds: string[];
+  gameHighScores: Record<string, number>;
+  totalGamesPlayed: number;
   inventory: string[];
-  activeTasks: ActiveTask[];
-  completedTaskIds: string[];
   logEntries: LogEntry[];
-  lastForegroundTimestamp: number;
 }

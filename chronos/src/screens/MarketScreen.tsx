@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   SafeAreaView,
-  Animated,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
@@ -16,9 +15,9 @@ import shopItemsData from '../data/shopItems.json';
 import { ShopItem } from '../types';
 
 const effectIcons: Record<string, string> = {
-  TIME_REDUCTION: '⚡',
-  ERROR_MARGIN: '🎯',
-  PARALLEL_TASK: '⚛',
+  SCORE_MULTIPLIER: '⚡',
+  EXTRA_MISSION_SLOT: '🎯',
+  BONUS_ZK: '⭐',
 };
 
 export default function MarketScreen() {
@@ -35,7 +34,7 @@ export default function MarketScreen() {
     return (
       <View style={[styles.card, { backgroundColor: theme.surface, borderColor }]}>
         <View style={styles.cardHeader}>
-          <Text style={[styles.icon]}>{effectIcons[item.effect] ?? '📦'}</Text>
+          <Text style={styles.icon}>{effectIcons[item.effect] ?? '📦'}</Text>
           <View style={{ flex: 1 }}>
             <Text style={[styles.name, { color: theme.textPrimary, fontFamily: 'Orbitron_700Bold' }]}>
               {t(item.nameKey)}

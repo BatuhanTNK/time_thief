@@ -1,9 +1,8 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { createMMKV } from 'react-native-mmkv';
-import { ActiveTask, LogEntry, PlayerState } from '../types';
-import tasksData from '../data/tasks.json';
-import shopItemsData from '../data/shopItems.json';
+import { LogEntry, Mission, PlayerState } from '../types';
+import missionsData from '../data/missions.json';
 
 const playerStorage = createMMKV({ id: 'player-storage' });
 
@@ -14,28 +13,46 @@ const mmkvStorage = {
 };
 
 const XP_PER_LEVEL = 100;
+const ACTIVE_MISSION_COUNT = 3;
+const FREE_PLAY_MULTIPLIER = 1; // skor × 1 ZK for free play
+
+const allMissions = missionsData as Mission[];
+
+/** Pick random missions that are available for the player's level and not yet completed */
+function pickMissions(level: number, completedIds: string[], count: number): string[] {
+  const available = allMissions.filter(
+    (m) => m.minLevel <= level && !completedIds.includes(m.id)
+  );
+  // Shuffle and pick
+  const shuffled = [...available].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, count).map((m) => m.id);
+}
 
 interface PlayerStore extends PlayerState {
-  startTask: (taskId: string) => void;
-  completeTask: (taskId: string, success: boolean) => void;
-  cancelActiveTask: (taskId: string) => void;
+  /** Check score against active missions for a game, complete matching missions */
+  submitGameResult: (gameId: string, score: number) => { completedMissions: Mission[]; freePlayReward: number };
+  /** Manually reset all missions (re-pick fresh set) */
+  resetMissions: () => void;
+  /** Purchase an item from the shop */
   purchaseItem: (itemId: string) => void;
-  applyParadoxPenalty: () => void;
+  /** Add a log entry */
   addLogEntry: (entry: LogEntry) => void;
-  updateForegroundTimestamp: () => void;
+  /** Reset all progress */
   resetProgress: () => void;
+  /** Initialize missions if empty */
+  initMissions: () => void;
 }
 
 const initialState: PlayerState = {
   level: 1,
   xp: 0,
   zk: 100,
-  stability: 100,
+  activeMissionIds: [],
+  completedMissionIds: [],
+  gameHighScores: {},
+  totalGamesPlayed: 0,
   inventory: [],
-  activeTasks: [],
-  completedTaskIds: [],
   logEntries: [],
-  lastForegroundTimestamp: Date.now(),
 };
 
 export const usePlayerStore = create<PlayerStore>()(
@@ -43,70 +60,91 @@ export const usePlayerStore = create<PlayerStore>()(
     (set, get) => ({
       ...initialState,
 
-      startTask: (taskId: string) => {
-        const { inventory, activeTasks } = get();
-        const task = tasksData.find((t) => t.id === taskId);
-        if (!task) return;
-
-        const hasQuantumCell = inventory.includes('quantum_cell');
-        const maxSlots = hasQuantumCell ? 2 : 1;
-        if (activeTasks.length >= maxSlots) return;
-
-        const hasAccelerator = inventory.includes('accelerator');
-        const duration = hasAccelerator
-          ? task.durationInSeconds * 0.9
-          : task.durationInSeconds;
-
-        const now = Date.now();
-        const newTask: ActiveTask = {
-          taskId,
-          startTime: now,
-          endTime: now + duration * 1000,
-          slot: activeTasks.length,
-        };
-        set({ activeTasks: [...activeTasks, newTask] });
+      initMissions: () => {
+        const { activeMissionIds, level, completedMissionIds } = get();
+        if (activeMissionIds.length === 0) {
+          const maxSlots = get().inventory.includes('mission_hunter') ? 4 : ACTIVE_MISSION_COUNT;
+          const newMissions = pickMissions(level, completedMissionIds, maxSlots);
+          set({ activeMissionIds: newMissions });
+        }
       },
 
-      completeTask: (taskId: string, success: boolean) => {
-        const { activeTasks, zk, stability, xp, level } = get();
-        const task = tasksData.find((t) => t.id === taskId);
-        if (!task) return;
+      submitGameResult: (gameId: string, score: number) => {
+        const { activeMissionIds, completedMissionIds, zk, xp, level, gameHighScores, totalGamesPlayed, inventory } = get();
 
-        const reward = success ? task.rewardZK : Math.floor(task.rewardZK / 2);
-        const newZk = zk + reward;
-        const newStability = success ? stability : Math.max(0, stability - 10);
-        const newXp = xp + (success ? 30 : 10);
+        // Update high score
+        const prevHigh = gameHighScores[gameId] ?? 0;
+        const newHighScores = { ...gameHighScores, [gameId]: Math.max(prevHigh, score) };
+
+        // Check active missions for this game
+        const completedMissions: Mission[] = [];
+        const remainingMissionIds: string[] = [];
+
+        for (const mId of activeMissionIds) {
+          const mission = allMissions.find((m) => m.id === mId);
+          if (mission && mission.gameId === gameId && score >= mission.target) {
+            completedMissions.push(mission);
+          } else {
+            remainingMissionIds.push(mId);
+          }
+        }
+
+        // Calculate rewards
+        const hasLuckyStar = inventory.includes('lucky_star');
+        let missionReward = 0;
+        for (const m of completedMissions) {
+          const bonus = hasLuckyStar ? Math.floor(m.rewardZK * 0.2) : 0;
+          missionReward += m.rewardZK + bonus;
+        }
+
+        // Free play reward (if no mission completed for this game)
+        const hasScoreMultiplier = inventory.includes('score_multiplier');
+        const freeMultiplier = hasScoreMultiplier ? FREE_PLAY_MULTIPLIER * 2 : FREE_PLAY_MULTIPLIER;
+        const freePlayReward = completedMissions.length === 0 ? Math.floor(score * freeMultiplier) : 0;
+
+        const totalReward = missionReward + freePlayReward;
+
+        // XP and level
+        const xpGain = completedMissions.length > 0 ? 30 : 10;
+        const newXp = xp + xpGain;
         const xpThreshold = level * XP_PER_LEVEL;
         const newLevel = newXp >= xpThreshold ? level + 1 : level;
         const remainingXp = newXp >= xpThreshold ? newXp - xpThreshold : newXp;
 
+        // New completed IDs
+        const newCompletedIds = [...completedMissionIds, ...completedMissions.map((m) => m.id)];
+
+        // Pick replacement missions
+        const maxSlots = inventory.includes('mission_hunter') ? 4 : ACTIVE_MISSION_COUNT;
+        const needed = maxSlots - remainingMissionIds.length;
+        const replacements = needed > 0 ? pickMissions(newLevel, newCompletedIds, needed) : [];
+        const newActiveMissions = [...remainingMissionIds, ...replacements];
+
         set({
-          zk: newZk,
-          stability: newStability,
+          zk: zk + totalReward,
           xp: remainingXp,
           level: newLevel,
-          activeTasks: activeTasks.filter((t) => t.taskId !== taskId),
-          completedTaskIds: [...get().completedTaskIds, taskId],
+          gameHighScores: newHighScores,
+          totalGamesPlayed: totalGamesPlayed + 1,
+          completedMissionIds: newCompletedIds,
+          activeMissionIds: newActiveMissions,
         });
+
+        return { completedMissions, freePlayReward };
       },
 
-      cancelActiveTask: (taskId: string) => {
-        const { activeTasks } = get();
-        set({
-          activeTasks: activeTasks.filter((t) => t.taskId !== taskId),
-        });
+      resetMissions: () => {
+        const { level } = get();
+        const newMissions = pickMissions(level, [], get().inventory.includes('mission_hunter') ? 4 : ACTIVE_MISSION_COUNT);
+        set({ completedMissionIds: [], activeMissionIds: newMissions });
       },
 
       purchaseItem: (itemId: string) => {
         const { zk, inventory } = get();
-        const item = shopItemsData.find((i) => i.id === itemId);
+        const shopItems = require('../data/shopItems.json');
+        const item = shopItems.find((i: any) => i.id === itemId);
         if (!item || zk < item.cost || inventory.includes(itemId)) return;
         set({ zk: zk - item.cost, inventory: [...inventory, itemId] });
-      },
-
-      applyParadoxPenalty: () => {
-        const { zk } = get();
-        set({ zk: Math.floor(zk / 2), stability: 20 });
       },
 
       addLogEntry: (entry: LogEntry) => {
@@ -114,12 +152,8 @@ export const usePlayerStore = create<PlayerStore>()(
         set({ logEntries: [entry, ...entries].slice(0, 50) });
       },
 
-      updateForegroundTimestamp: () => {
-        set({ lastForegroundTimestamp: Date.now() });
-      },
-
       resetProgress: () =>
-        set({ ...initialState, lastForegroundTimestamp: Date.now() }),
+        set({ ...initialState }),
     }),
     {
       name: 'player-storage',

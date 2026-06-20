@@ -13,21 +13,16 @@ const mmkvStorage = {
 
 export type ThemeType = 'dark' | 'light';
 export type LanguageType = 'tr' | 'en';
-export type MiniGameType = 'classic' | 'arcade';
 
 interface SettingsState {
   theme: ThemeType;
   language: LanguageType;
   notificationsEnabled: boolean;
   hapticEnabled: boolean;
-  miniGameType: MiniGameType;
-  arcadeGameId: string;
   setTheme: (t: ThemeType) => void;
   setLanguage: (l: LanguageType) => void;
   toggleNotifications: () => void;
   toggleHaptic: () => void;
-  setMiniGameType: (type: MiniGameType) => void;
-  setArcadeGameId: (id: string) => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -37,8 +32,6 @@ export const useSettingsStore = create<SettingsState>()(
       language: 'tr',
       notificationsEnabled: true,
       hapticEnabled: true,
-      miniGameType: 'classic',
-      arcadeGameId: 'element-blocks',
       setTheme: (t) => set({ theme: t }),
       setLanguage: (l) => {
         i18next.changeLanguage(l);
@@ -48,8 +41,6 @@ export const useSettingsStore = create<SettingsState>()(
         set((s) => ({ notificationsEnabled: !s.notificationsEnabled })),
       toggleHaptic: () =>
         set((s) => ({ hapticEnabled: !s.hapticEnabled })),
-      setMiniGameType: (type) => set({ miniGameType: type }),
-      setArcadeGameId: (id) => set({ arcadeGameId: id }),
     }),
     {
       name: 'settings-storage',

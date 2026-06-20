@@ -1,0 +1,302 @@
+[
+  {
+    "id": "element_easy",
+    "gameId": "element-blocks",
+    "target": 200,
+    "rewardZK": 50,
+    "difficulty": "easy",
+    "titleKey": "mission.element_easy.title",
+    "descKey": "mission.element_easy.desc",
+    "minLevel": 1
+  },
+  {
+    "id": "element_medium",
+    "gameId": "element-blocks",
+    "target": 500,
+    "rewardZK": 120,
+    "difficulty": "medium",
+    "titleKey": "mission.element_medium.title",
+    "descKey": "mission.element_medium.desc",
+    "minLevel": 2
+  },
+  {
+    "id": "element_hard",
+    "gameId": "element-blocks",
+    "target": 1000,
+    "rewardZK": 250,
+    "difficulty": "hard",
+    "titleKey": "mission.element_hard.title",
+    "descKey": "mission.element_hard.desc",
+    "minLevel": 4
+  },
+  {
+    "id": "bubbles_easy",
+    "gameId": "smarty-bubbles",
+    "target": 150,
+    "rewardZK": 50,
+    "difficulty": "easy",
+    "titleKey": "mission.bubbles_easy.title",
+    "descKey": "mission.bubbles_easy.desc",
+    "minLevel": 1
+  },
+  {
+    "id": "bubbles_medium",
+    "gameId": "smarty-bubbles",
+    "target": 400,
+    "rewardZK": 100,
+    "difficulty": "medium",
+    "titleKey": "mission.bubbles_medium.title",
+    "descKey": "mission.bubbles_medium.desc",
+    "minLevel": 2
+  },
+  {
+    "id": "bubbles_hard",
+    "gameId": "smarty-bubbles",
+    "target": 800,
+    "rewardZK": 200,
+    "difficulty": "hard",
+    "titleKey": "mission.bubbles_hard.title",
+    "descKey": "mission.bubbles_hard.desc",
+    "minLevel": 4
+  },
+  {
+    "id": "freekick_easy",
+    "gameId": "3d-free-kick",
+    "target": 50,
+    "rewardZK": 60,
+    "difficulty": "easy",
+    "titleKey": "mission.freekick_easy.title",
+    "descKey": "mission.freekick_easy.desc",
+    "minLevel": 1
+  },
+  {
+    "id": "freekick_medium",
+    "gameId": "3d-free-kick",
+    "target": 150,
+    "rewardZK": 130,
+    "difficulty": "medium",
+    "titleKey": "mission.freekick_medium.title",
+    "descKey": "mission.freekick_medium.desc",
+    "minLevel": 2
+  },
+  {
+    "id": "freekick_hard",
+    "gameId": "3d-free-kick",
+    "target": 300,
+    "rewardZK": 270,
+    "difficulty": "hard",
+    "titleKey": "mission.freekick_hard.title",
+    "descKey": "mission.freekick_hard.desc",
+    "minLevel": 5
+  },
+  {
+    "id": "solitaire_easy",
+    "gameId": "solitaire-classic",
+    "target": 100,
+    "rewardZK": 40,
+    "difficulty": "easy",
+    "titleKey": "mission.solitaire_easy.title",
+    "descKey": "mission.solitaire_easy.desc",
+    "minLevel": 1
+  },
+  {
+    "id": "solitaire_medium",
+    "gameId": "solitaire-classic",
+    "target": 300,
+    "rewardZK": 90,
+    "difficulty": "medium",
+    "titleKey": "mission.solitaire_medium.title",
+    "descKey": "mission.solitaire_medium.desc",
+    "minLevel": 2
+  },
+  {
+    "id": "solitaire_hard",
+    "gameId": "solitaire-classic",
+    "target": 600,
+    "rewardZK": 180,
+    "difficulty": "hard",
+    "titleKey": "mission.solitaire_hard.title",
+    "descKey": "mission.solitaire_hard.desc",
+    "minLevel": 4
+  },
+  {
+    "id": "bowling_easy",
+    "gameId": "classic-bowling",
+    "target": 80,
+    "rewardZK": 50,
+    "difficulty": "easy",
+    "titleKey": "mission.bowling_easy.title",
+    "descKey": "mission.bowling_easy.desc",
+    "minLevel": 1
+  },
+  {
+    "id": "bowling_medium",
+    "gameId": "classic-bowling",
+    "target": 200,
+    "rewardZK": 110,
+    "difficulty": "medium",
+    "titleKey": "mission.bowling_medium.title",
+    "descKey": "mission.bowling_medium.desc",
+    "minLevel": 3
+  },
+  {
+    "id": "bowling_hard",
+    "gameId": "classic-bowling",
+    "target": 400,
+    "rewardZK": 220,
+    "difficulty": "hard",
+    "titleKey": "mission.bowling_hard.title",
+    "descKey": "mission.bowling_hard.desc",
+    "minLevel": 5
+  },
+  {
+    "id": "jewelish_easy",
+    "gameId": "jewelish",
+    "target": 150,
+    "rewardZK": 50,
+    "difficulty": "easy",
+    "titleKey": "mission.jewelish_easy.title",
+    "descKey": "mission.jewelish_easy.desc",
+    "minLevel": 1
+  },
+  {
+    "id": "jewelish_medium",
+    "gameId": "jewelish",
+    "target": 400,
+    "rewardZK": 110,
+    "difficulty": "medium",
+    "titleKey": "mission.jewelish_medium.title",
+    "descKey": "mission.jewelish_medium.desc",
+    "minLevel": 3
+  },
+  {
+    "id": "jewelish_hard",
+    "gameId": "jewelish",
+    "target": 900,
+    "rewardZK": 230,
+    "difficulty": "hard",
+    "titleKey": "mission.jewelish_hard.title",
+    "descKey": "mission.jewelish_hard.desc",
+    "minLevel": 5
+  },
+  {
+    "id": "jelly_easy",
+    "gameId": "jelly-collapse",
+    "target": 100,
+    "rewardZK": 40,
+    "difficulty": "easy",
+    "titleKey": "mission.jelly_easy.title",
+    "descKey": "mission.jelly_easy.desc",
+    "minLevel": 1
+  },
+  {
+    "id": "jelly_medium",
+    "gameId": "jelly-collapse",
+    "target": 300,
+    "rewardZK": 100,
+    "difficulty": "medium",
+    "titleKey": "mission.jelly_medium.title",
+    "descKey": "mission.jelly_medium.desc",
+    "minLevel": 2
+  },
+  {
+    "id": "jelly_hard",
+    "gameId": "jelly-collapse",
+    "target": 700,
+    "rewardZK": 210,
+    "difficulty": "hard",
+    "titleKey": "mission.jelly_hard.title",
+    "descKey": "mission.jelly_hard.desc",
+    "minLevel": 4
+  },
+  {
+    "id": "colorvalley_easy",
+    "gameId": "color-valley",
+    "target": 30,
+    "rewardZK": 60,
+    "difficulty": "easy",
+    "titleKey": "mission.colorvalley_easy.title",
+    "descKey": "mission.colorvalley_easy.desc",
+    "minLevel": 1
+  },
+  {
+    "id": "colorvalley_medium",
+    "gameId": "color-valley",
+    "target": 80,
+    "rewardZK": 130,
+    "difficulty": "medium",
+    "titleKey": "mission.colorvalley_medium.title",
+    "descKey": "mission.colorvalley_medium.desc",
+    "minLevel": 3
+  },
+  {
+    "id": "colorvalley_hard",
+    "gameId": "color-valley",
+    "target": 150,
+    "rewardZK": 280,
+    "difficulty": "hard",
+    "titleKey": "mission.colorvalley_hard.title",
+    "descKey": "mission.colorvalley_hard.desc",
+    "minLevel": 5
+  },
+  {
+    "id": "fruitbreak_easy",
+    "gameId": "fruit-break",
+    "target": 100,
+    "rewardZK": 50,
+    "difficulty": "easy",
+    "titleKey": "mission.fruitbreak_easy.title",
+    "descKey": "mission.fruitbreak_easy.desc",
+    "minLevel": 1
+  },
+  {
+    "id": "fruitbreak_medium",
+    "gameId": "fruit-break",
+    "target": 250,
+    "rewardZK": 100,
+    "difficulty": "medium",
+    "titleKey": "mission.fruitbreak_medium.title",
+    "descKey": "mission.fruitbreak_medium.desc",
+    "minLevel": 2
+  },
+  {
+    "id": "fruitbreak_hard",
+    "gameId": "fruit-break",
+    "target": 500,
+    "rewardZK": 200,
+    "difficulty": "hard",
+    "titleKey": "mission.fruitbreak_hard.title",
+    "descKey": "mission.fruitbreak_hard.desc",
+    "minLevel": 4
+  },
+  {
+    "id": "spect_easy",
+    "gameId": "spect",
+    "target": 50,
+    "rewardZK": 60,
+    "difficulty": "easy",
+    "titleKey": "mission.spect_easy.title",
+    "descKey": "mission.spect_easy.desc",
+    "minLevel": 1
+  },
+  {
+    "id": "spect_medium",
+    "gameId": "spect",
+    "target": 150,
+    "rewardZK": 130,
+    "difficulty": "medium",
+    "titleKey": "mission.spect_medium.title",
+    "descKey": "mission.spect_medium.desc",
+    "minLevel": 3
+  },
+  {
+    "id": "spect_hard",
+    "gameId": "spect",
+    "target": 350,
+    "rewardZK": 260,
+    "difficulty": "hard",
+    "titleKey": "mission.spect_hard.title",
+    "descKey": "mission.spect_hard.desc",
+    "minLevel": 5
+  }
+]

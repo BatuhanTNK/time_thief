@@ -1,26 +1,26 @@
 [
   {
-    "id": "accelerator",
-    "nameKey": "item.accelerator.name",
-    "descriptionKey": "item.accelerator.description",
+    "id": "score_multiplier",
+    "nameKey": "item.score_multiplier.name",
+    "descriptionKey": "item.score_multiplier.description",
     "cost": 200,
-    "effect": "TIME_REDUCTION",
-    "value": 0.10
+    "effect": "SCORE_MULTIPLIER",
+    "value": 2
   },
   {
-    "id": "decoder",
-    "nameKey": "item.decoder.name",
-    "descriptionKey": "item.decoder.description",
-    "cost": 350,
-    "effect": "ERROR_MARGIN",
-    "value": 15
-  },
-  {
-    "id": "quantum_cell",
-    "nameKey": "item.quantum_cell.name",
-    "descriptionKey": "item.quantum_cell.description",
-    "cost": 600,
-    "effect": "PARALLEL_TASK",
+    "id": "mission_hunter",
+    "nameKey": "item.mission_hunter.name",
+    "descriptionKey": "item.mission_hunter.description",
+    "cost": 400,
+    "effect": "EXTRA_MISSION_SLOT",
     "value": 1
+  },
+  {
+    "id": "lucky_star",
+    "nameKey": "item.lucky_star.name",
+    "descriptionKey": "item.lucky_star.description",
+    "cost": 600,
+    "effect": "BONUS_ZK",
+    "value": 20
   }
 ]

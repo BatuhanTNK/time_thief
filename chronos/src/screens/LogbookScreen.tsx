@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
 import { usePlayerStore } from '../store/usePlayerStore';
 import EmptyState from '../components/EmptyState';
+import GAMES from '../data/games';
 import { LogEntry } from '../types';
 
 export default function LogbookScreen() {
@@ -12,8 +13,8 @@ export default function LogbookScreen() {
   const logEntries = usePlayerStore((s) => s.logEntries);
 
   const renderItem = ({ item }: { item: LogEntry }) => {
-    const isSuccess = item.outcome === 'success';
-    const taskTitle = t(item.taskId ? `task.${item.taskId}.title` : 'logbook.title');
+    const isMission = item.outcome === 'mission_complete';
+    const game = GAMES.find((g) => g.id === item.gameId);
     const date = new Date(item.timestamp);
     const formatted = `${date.toLocaleDateString()} ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 
@@ -23,30 +24,36 @@ export default function LogbookScreen() {
           styles.entry,
           {
             backgroundColor: theme.surface,
-            borderLeftColor: isSuccess ? theme.neonGreen : theme.dangerRed,
+            borderLeftColor: isMission ? theme.neonGreen : theme.cyberPurple,
           },
         ]}
       >
         <View style={styles.entryHeader}>
+          <Text style={styles.gameIcon}>{game?.icon ?? '🎮'}</Text>
           <Text style={[styles.entryTitle, { color: theme.textPrimary, fontFamily: 'Orbitron_700Bold' }]}>
-            {t(`task.${item.taskId}.title`)}
+            {game ? t(game.translationKey) : item.gameId}
           </Text>
           <View
             style={[
               styles.outcomeBadge,
-              { backgroundColor: isSuccess ? 'rgba(57,255,20,0.15)' : 'rgba(255,0,60,0.15)' },
+              { backgroundColor: isMission ? 'rgba(57,255,20,0.15)' : 'rgba(157,0,255,0.15)' },
             ]}
           >
             <Text
               style={[
                 styles.outcomeText,
-                { color: isSuccess ? theme.neonGreen : theme.dangerRed, fontFamily: 'ShareTechMono_400Regular' },
+                { color: isMission ? theme.neonGreen : theme.cyberPurple, fontFamily: 'ShareTechMono_400Regular' },
               ]}
             >
-              {isSuccess ? t('logbook.success') : t('logbook.fail')}
+              {isMission ? t('logbook.mission', 'Görev') : t('logbook.free', 'Serbest')}
             </Text>
           </View>
         </View>
+
+        <Text style={[styles.scoreText, { color: game?.color ?? '#FFB800', fontFamily: 'ShareTechMono_400Regular' }]}>
+          ⭐ {t('logbook.score', { score: item.score, defaultValue: `Skor: ${item.score}` })}
+        </Text>
+
         <Text style={[styles.flavor, { color: theme.textMuted, fontFamily: 'ShareTechMono_400Regular' }]}>
           {item.text}
         </Text>
@@ -97,13 +104,12 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 12,
   },
-  entryHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
+  entryHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 },
+  gameIcon: { fontSize: 20 },
   entryTitle: { fontSize: 12, letterSpacing: 1.5, flex: 1 },
   outcomeBadge: { borderRadius: 4, paddingHorizontal: 8, paddingVertical: 3 },
   outcomeText: { fontSize: 10 },
+  scoreText: { fontSize: 13, marginBottom: 4 },
   flavor: { fontSize: 12, lineHeight: 18, marginBottom: 6 },
   timestamp: { fontSize: 10, opacity: 0.6 },
-  emptyContainer: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  emptyIcon: { fontSize: 48, marginBottom: 16 },
-  empty: { fontSize: 14 },
 });

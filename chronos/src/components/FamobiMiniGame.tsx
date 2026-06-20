@@ -166,17 +166,19 @@ const INJECTED_JAVASCRIPT = `
 interface FamobiMiniGameProps {
   visible: boolean;
   taskRewardZK: number;
-  onResult: (success: boolean) => void;
+  scoreMultiplier: number;
+  arcadeGameId: string;
+  onResult: (success: boolean, score?: number) => void;
   onCancel: () => void;
 }
 
-export default function FamobiMiniGame({ visible, taskRewardZK, onResult, onCancel }: FamobiMiniGameProps) {
+export default function FamobiMiniGame({ visible, taskRewardZK, scoreMultiplier, arcadeGameId, onResult, onCancel }: FamobiMiniGameProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { medium, success, warning } = useHaptics();
-  const arcadeGameId = useSettingsStore((s) => s.arcadeGameId);
 
   const startTimeRef = useRef<number>(Date.now());
+  const hasAlertShownRef = useRef<boolean>(false);
   const [elapsed, setElapsed] = useState(0);
   const [debugLogs, setDebugLogs] = useState<string[]>([]);
   const [currentUrl, setCurrentUrl] = useState('');
@@ -189,10 +191,20 @@ export default function FamobiMiniGame({ visible, taskRewardZK, onResult, onCanc
     startTimeRef.current = Date.now();
     setElapsed(0);
     setLoading(true);
+    hasAlertShownRef.current = false;
     const interval = setInterval(() => {
       setElapsed(Math.floor((Date.now() - startTimeRef.current) / 1000));
     }, 1000);
     return () => clearInterval(interval);
+  }, [visible]);
+
+  // Force loading spinner to hide after 5 seconds to prevent ad/tracker loading from blocking the game
+  useEffect(() => {
+    if (!visible) return;
+    const timeout = setTimeout(() => {
+      setLoading(false);
+    }, 5000);
+    return () => clearTimeout(timeout);
   }, [visible]);
 
   const handleFinish = () => {
@@ -317,19 +329,21 @@ export default function FamobiMiniGame({ visible, taskRewardZK, onResult, onCanc
       }
 
       if (isGameOver) {
+        if (hasAlertShownRef.current) return;
+        hasAlertShownRef.current = true;
         success();
         Alert.alert(
           t('famobi.gameover_title', 'Oyun Bitti!'),
           t('famobi.gameover_body', {
-            defaultValue: `Toplam Skorunuz: ${score}\nKazanılan Ödül: ${taskRewardZK} ZK`,
+            defaultValue: `Toplam Skorunuz: ${score}\nKazanılan Ödül: ${score * scoreMultiplier} ZK`,
             score,
-            reward: taskRewardZK,
+            reward: score * scoreMultiplier,
           }),
           [
             {
               text: t('famobi.confirm_yes', 'Ana Menüye Dön'),
               onPress: () => {
-                onResult(true);
+                onResult(true, score);
               },
             },
           ]
@@ -393,12 +407,10 @@ export default function FamobiMiniGame({ visible, taskRewardZK, onResult, onCanc
         {/* WebView wrapped in View container for Modal focus issues on Android */}
         <View style={{ flex: 1 }}>
           <WebView
-            source={{ uri: `https://play.famobi.com/iframe/${arcadeGameId}` }}
+            source={{ uri: `https://play.famobi.com/${arcadeGameId}` }}
             style={styles.webview}
             javaScriptEnabled={true}
             domStorageEnabled={true}
-            androidHardwareAccelerationDisabled={true}
-            androidLayerType="software"
             allowsInlineMediaPlayback={true}
             mediaPlaybackRequiresUserAction={false}
             mixedContentMode="always"
@@ -419,7 +431,7 @@ export default function FamobiMiniGame({ visible, taskRewardZK, onResult, onCanc
         </View>
 
         {loading && (
-          <View style={[styles.loading, { backgroundColor: theme.background }]}>
+          <View style={[styles.loading, { backgroundColor: 'rgba(10, 10, 15, 0.6)' }]}>
             <ActivityIndicator size="large" color={theme.cyberPurple} />
           </View>
         )}

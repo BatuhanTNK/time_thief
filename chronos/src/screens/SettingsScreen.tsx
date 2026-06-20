@@ -26,16 +26,16 @@ export default function SettingsScreen() {
     language,
     notificationsEnabled,
     hapticEnabled,
-    miniGameType,
-    arcadeGameId,
     setTheme,
     setLanguage,
     toggleNotifications,
     toggleHaptic,
-    setMiniGameType,
-    setArcadeGameId,
   } = useSettingsStore();
+
   const resetProgress = usePlayerStore((s) => s.resetProgress);
+  const resetMissions = usePlayerStore((s) => s.resetMissions);
+  const completedMissionIds = usePlayerStore((s) => s.completedMissionIds);
+  const totalGamesPlayed = usePlayerStore((s) => s.totalGamesPlayed);
 
   const version = Constants.expoConfig?.version ?? '1.0.0';
 
@@ -58,6 +58,24 @@ export default function SettingsScreen() {
     );
   };
 
+  const handleResetMissions = () => {
+    warning();
+    Alert.alert(
+      t('settings.reset_missions', 'Görevleri Sıfırla'),
+      t('settings.reset_missions_confirm', 'Tüm görev ilerlemesi sıfırlanacak ve yeni görevler atanacak. Emin misin?'),
+      [
+        { text: t('settings.reset_cancel'), style: 'cancel' },
+        {
+          text: t('settings.reset_ok'),
+          style: 'destructive',
+          onPress: () => {
+            success();
+            resetMissions();
+          },
+        },
+      ]
+    );
+  };
 
   const SectionHeader = ({ label }: { label: string }) => (
     <Text style={[styles.sectionHeader, { color: theme.textMuted, fontFamily: 'ShareTechMono_400Regular' }]}>
@@ -68,23 +86,15 @@ export default function SettingsScreen() {
   const Row = ({
     label,
     right,
-    vertical = false,
   }: {
     label: string;
     right: React.ReactNode;
-    vertical?: boolean;
   }) => (
-    <View style={[
-      styles.row,
-      vertical && { flexDirection: 'column', alignItems: 'stretch', gap: 10 },
-      { borderBottomColor: theme.border }
-    ]}>
+    <View style={[styles.row, { borderBottomColor: theme.border }]}>
       <Text style={[styles.rowLabel, { color: theme.textPrimary, fontFamily: 'ShareTechMono_400Regular' }]}>
         {label}
       </Text>
-      <View style={vertical && { alignSelf: 'stretch' }}>
-        {right}
-      </View>
+      {right}
     </View>
   );
 
@@ -92,14 +102,12 @@ export default function SettingsScreen() {
     options,
     value,
     onChange,
-    fullWidth = false,
   }: {
     options: { label: string; value: string }[];
     value: string;
     onChange: (v: string) => void;
-    fullWidth?: boolean;
   }) => (
-    <View style={[styles.segmented, fullWidth && { width: '100%', justifyContent: 'space-between' }]}>
+    <View style={styles.segmented}>
       {options.map((opt) => {
         const active = opt.value === value;
         return (
@@ -108,7 +116,6 @@ export default function SettingsScreen() {
             onPress={() => onChange(opt.value)}
             style={[
               styles.segment,
-              fullWidth && { flex: 1, alignItems: 'center' },
               {
                 backgroundColor: active ? theme.neonGreen : theme.surfaceElevated,
                 borderColor: active ? theme.neonGreen : theme.border,
@@ -185,7 +192,7 @@ export default function SettingsScreen() {
             right={
               <Switch
                 value={notificationsEnabled}
-                onValueChange={(val) => {
+                onValueChange={() => {
                   light();
                   toggleNotifications();
                 }}
@@ -199,7 +206,7 @@ export default function SettingsScreen() {
             right={
               <Switch
                 value={hapticEnabled}
-                onValueChange={(val) => {
+                onValueChange={() => {
                   light();
                   toggleHaptic();
                 }}
@@ -210,47 +217,25 @@ export default function SettingsScreen() {
           />
         </View>
 
-        {/* Mini Game */}
-        <SectionHeader label={t('settings.minigame_section', 'MİNİ OYUN')} />
+        {/* Stats */}
+        <SectionHeader label={t('settings.stats', 'İSTATİSTİKLER')} />
         <View style={[styles.section, { backgroundColor: theme.surface }]}>
           <Row
-            label={t('settings.minigame_mode', 'Mini Oyun Modu')}
+            label={t('settings.games_played', 'Oynanan Oyun')}
             right={
-              <SegmentedPick
-                value={miniGameType}
-                onChange={(v) => {
-                  light();
-                  setMiniGameType(v as 'classic' | 'arcade');
-                }}
-                options={[
-                  { label: t('settings.classic_game', 'KLASİK'), value: 'classic' },
-                  { label: t('settings.arcade_game', 'ARCADE'), value: 'arcade' },
-                ]}
-              />
+              <Text style={[styles.statValue, { color: theme.neonGreen, fontFamily: 'ShareTechMono_400Regular' }]}>
+                {totalGamesPlayed}
+              </Text>
             }
           />
-          {miniGameType === 'arcade' && (
-            <Row
-              label={t('settings.arcade_game_select', 'Arcade Oyunu')}
-              vertical
-              right={
-                <SegmentedPick
-                  value={arcadeGameId}
-                  onChange={(v) => {
-                    light();
-                    setArcadeGameId(v);
-                  }}
-                  fullWidth
-                  options={[
-                    { label: t('settings.minigame.element', 'Element'), value: 'element-blocks' },
-                    { label: t('settings.minigame.bubbles', 'Balon'), value: 'smarty-bubbles' },
-                    { label: t('settings.minigame.tennis', 'Tenis'), value: 'table-tennis-world-tour' },
-                    { label: t('settings.minigame.solitaire', 'Kart'), value: 'solitaire-classic' },
-                  ]}
-                />
-              }
-            />
-          )}
+          <Row
+            label={t('settings.missions_done', 'Tamamlanan Görev')}
+            right={
+              <Text style={[styles.statValue, { color: theme.cyberPurple, fontFamily: 'ShareTechMono_400Regular' }]}>
+                {completedMissionIds.length}
+              </Text>
+            }
+          />
         </View>
 
         {/* About */}
@@ -269,7 +254,16 @@ export default function SettingsScreen() {
         {/* Danger Zone */}
         <SectionHeader label={t('settings.danger')} />
         <TouchableOpacity
-          style={[styles.dangerBtn, { borderColor: theme.dangerRed }]}
+          style={[styles.dangerBtn, { borderColor: '#FFCC00' }]}
+          onPress={handleResetMissions}
+        >
+          <Text style={[styles.dangerText, { color: '#FFCC00', fontFamily: 'Orbitron_700Bold' }]}>
+            {t('settings.reset_missions', 'GÖREVLERİ SIFIRLA')}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.dangerBtn, { borderColor: theme.dangerRed, marginTop: 10 }]}
           onPress={handleReset}
         >
           <Text style={[styles.dangerText, { color: theme.dangerRed, fontFamily: 'Orbitron_700Bold' }]}>
@@ -309,6 +303,7 @@ const styles = StyleSheet.create({
   segmented: { flexDirection: 'row', gap: 6 },
   segment: { borderRadius: 6, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 6 },
   segmentText: { fontSize: 10, letterSpacing: 1 },
+  statValue: { fontSize: 16 },
   versionText: { fontSize: 13 },
   dangerBtn: {
     borderWidth: 1,
