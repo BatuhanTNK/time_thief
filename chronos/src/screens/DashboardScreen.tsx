@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
   ScrollView,
   Alert,
+  TouchableOpacity,
   StyleSheet,
   SafeAreaView,
 } from 'react-native';
@@ -14,9 +15,11 @@ import { useHaptics } from '../hooks/useHaptics';
 import GameCard from '../components/GameCard';
 import MissionCard from '../components/MissionCard';
 import FamobiMiniGame from '../components/FamobiMiniGame';
+import DailySpinWheel from '../components/DailySpinWheel';
 import GAMES from '../data/games';
 import missionsData from '../data/missions.json';
-import { Mission } from '../types';
+import { Mission, Achievement } from '../types';
+import AchievementToast from '../components/AchievementToast';
 
 const allMissions = missionsData as Mission[];
 
@@ -36,9 +39,18 @@ export default function DashboardScreen() {
     submitGameResult,
     addLogEntry,
     initMissions,
+    canSpinToday,
+    checkAchievements,
+    doubleZkActive,
+    streak,
+    profile,
   } = usePlayerStore();
 
   const [activeGameId, setActiveGameId] = useState<string | null>(null);
+  const [showSpinWheel, setShowSpinWheel] = useState(false);
+  const [achievementQueue, setAchievementQueue] = useState<Achievement[]>([]);
+
+  const canSpin = usePlayerStore((s) => s.canSpinToday());
 
   // Initialize missions on first mount
   useEffect(() => {
@@ -52,6 +64,13 @@ export default function DashboardScreen() {
 
   // Check which games have active missions
   const gamesWithMissions = new Set(activeMissions.map((m) => m.gameId));
+
+  const runAchievementCheck = useCallback(() => {
+    const newlyUnlocked = checkAchievements();
+    if (newlyUnlocked.length > 0) {
+      setAchievementQueue(newlyUnlocked);
+    }
+  }, [checkAchievements]);
 
   const handlePlayGame = (gameId: string) => {
     medium();
@@ -90,7 +109,7 @@ export default function DashboardScreen() {
       Alert.alert(
         t('result.mission_complete_title', 'Görev Tamamlandı! 🎉'),
         `${t('result.score', { score })}\n\n${missionTexts}`,
-        [{ text: t('result.ok', 'Tamam'), onPress: () => setActiveGameId(null) }]
+        [{ text: t('result.ok', 'Tamam'), onPress: () => { setActiveGameId(null); setTimeout(runAchievementCheck, 300); } }]
       );
     } else {
       // Free play
@@ -110,7 +129,7 @@ export default function DashboardScreen() {
           reward: result.freePlayReward,
           defaultValue: `Skor: ${score}\nSerbest Oynama Bonusu: +${result.freePlayReward} ZK`,
         }),
-        [{ text: t('result.ok', 'Tamam'), onPress: () => setActiveGameId(null) }]
+        [{ text: t('result.ok', 'Tamam'), onPress: () => { setActiveGameId(null); setTimeout(runAchievementCheck, 300); } }]
       );
     }
   };
@@ -124,13 +143,31 @@ export default function DashboardScreen() {
       {/* Header */}
       <View style={[styles.header, { borderBottomColor: theme.border, backgroundColor: theme.surface }]}>
         <View style={styles.headerTopRow}>
-          <Text style={[styles.logo, { color: theme.neonGreen, fontFamily: 'Orbitron_700Bold' }]}>
-            CHRONOS
-          </Text>
-          <View style={styles.xpTextContainer}>
-            <Text style={[styles.xpText, { color: theme.textMuted, fontFamily: 'ShareTechMono_400Regular' }]}>
-              XP {xp}/{xpThreshold}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={{ fontSize: 20 }}>{profile.avatar}</Text>
+            <Text style={[styles.logo, { color: theme.neonGreen, fontFamily: 'Orbitron_700Bold' }]}>
+              CHRONOS
             </Text>
+          </View>
+          <View style={styles.headerRight}>
+            {/* Daily Spin Button */}
+            <TouchableOpacity
+              onPress={() => { setShowSpinWheel(true); medium(); }}
+              style={[
+                styles.spinButton,
+                {
+                  backgroundColor: canSpin ? 'rgba(157,0,255,0.15)' : theme.surfaceElevated,
+                  borderColor: canSpin ? theme.cyberPurple : theme.border,
+                },
+              ]}
+            >
+              <Text style={{ fontSize: 16 }}>🎰</Text>
+            </TouchableOpacity>
+            <View style={styles.xpTextContainer}>
+              <Text style={[styles.xpText, { color: theme.textMuted, fontFamily: 'ShareTechMono_400Regular' }]}>
+                XP {xp}/{xpThreshold}
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -156,11 +193,19 @@ export default function DashboardScreen() {
             </Text>
           </View>
 
-          <View style={[styles.statChipContainer, { borderColor: theme.neonGreen, backgroundColor: 'rgba(57, 255, 20, 0.06)' }]}>
-            <Text style={[styles.statChip, { color: theme.neonGreen, fontFamily: 'ShareTechMono_400Regular' }]}>
-              🎮 OYNANAN: {totalGamesPlayed}
+          <View style={[styles.statChipContainer, { borderColor: theme.dangerRed, backgroundColor: 'rgba(255, 0, 60, 0.06)' }]}>
+            <Text style={[styles.statChip, { color: theme.dangerRed, fontFamily: 'ShareTechMono_400Regular' }]}>
+              🔥 {streak.currentStreak}
             </Text>
           </View>
+
+          {doubleZkActive && (
+            <View style={[styles.statChipContainer, { borderColor: theme.neonGreen, backgroundColor: 'rgba(57, 255, 20, 0.1)' }]}>
+              <Text style={[styles.statChip, { color: theme.neonGreen, fontFamily: 'ShareTechMono_400Regular' }]}>
+                2X ⚡
+              </Text>
+            </View>
+          )}
         </View>
       </View>
 
@@ -225,6 +270,23 @@ export default function DashboardScreen() {
           onCancel={() => setActiveGameId(null)}
         />
       )}
+
+      {/* Daily Spin Wheel Modal */}
+      <DailySpinWheel
+        visible={showSpinWheel}
+        onClose={() => {
+          setShowSpinWheel(false);
+          setTimeout(runAchievementCheck, 300);
+        }}
+      />
+
+      {/* Achievement Toast */}
+      {achievementQueue.length > 0 && (
+        <AchievementToast
+          achievements={achievementQueue}
+          onDismiss={() => setAchievementQueue([])}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -240,12 +302,25 @@ const styles = StyleSheet.create({
   headerTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'baseline',
+    alignItems: 'center',
     marginBottom: 6,
   },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  spinButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   logo: {
-    fontSize: 22,
-    letterSpacing: 6,
+    fontSize: 20,
+    letterSpacing: 5,
   },
   xpTextContainer: {
     justifyContent: 'flex-end',
@@ -266,7 +341,7 @@ const styles = StyleSheet.create({
   statsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    gap: 8,
+    gap: 6,
   },
   statChipContainer: {
     flex: 1,
@@ -316,4 +391,3 @@ const styles = StyleSheet.create({
     gap: 12,
   },
 });
-

@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
 
 import DashboardScreen from '../screens/DashboardScreen';
+import ProfileScreen from '../screens/ProfileScreen';
 import MarketScreen from '../screens/MarketScreen';
+import StatsScreen from '../screens/StatsScreen';
 import LogbookScreen from '../screens/LogbookScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 
@@ -15,7 +17,9 @@ type IoniconsName = React.ComponentProps<typeof Ionicons>['name'];
 
 const tabIcons: Record<string, { active: IoniconsName; inactive: IoniconsName }> = {
   Dashboard: { active: 'grid', inactive: 'grid-outline' },
+  Profile: { active: 'person', inactive: 'person-outline' },
   Market: { active: 'storefront', inactive: 'storefront-outline' },
+  Stats: { active: 'stats-chart', inactive: 'stats-chart-outline' },
   Logbook: { active: 'book', inactive: 'book-outline' },
   Settings: { active: 'settings', inactive: 'settings-outline' },
 };
@@ -41,14 +45,14 @@ export default function RootTabs() {
         tabBarInactiveTintColor: theme.tabBarInactive,
         tabBarLabelStyle: {
           fontFamily: 'Orbitron_700Bold',
-          fontSize: 9,
-          letterSpacing: 0.5,
+          fontSize: 8,
+          letterSpacing: 0.3,
         },
         tabBarIcon: ({ focused, color, size }) => {
           const icons = tabIcons[route.name];
           if (!icons) return null;
           const iconName = focused ? icons.active : icons.inactive;
-          return <Ionicons name={iconName} size={size} color={color} />;
+          return <Ionicons name={iconName} size={size - 2} color={color} />;
         },
       })}
     >
@@ -58,9 +62,19 @@ export default function RootTabs() {
         options={{ title: t('nav.dashboard') }}
       />
       <Tab.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{ title: t('nav.profile', 'Profil') }}
+      />
+      <Tab.Screen
         name="Market"
         component={MarketScreen}
         options={{ title: t('nav.market') }}
+      />
+      <Tab.Screen
+        name="Stats"
+        component={StatsScreen}
+        options={{ title: t('nav.stats', 'İstatistik') }}
       />
       <Tab.Screen
         name="Logbook"
